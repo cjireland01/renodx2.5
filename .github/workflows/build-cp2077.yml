@@ -1,0 +1,37 @@
+name: Build Cyberpunk addon
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4.1.7
+        with:
+          submodules: recursive
+
+      - name: Install ninja-build tool
+        uses: seanmiddleditch/gha-setup-ninja@v5
+
+      - name: Set up shader tools
+        shell: pwsh
+        run: .\scripts\setup-dev-env.ps1 -Update -Tools dxc,slang,glslang,spirv-tools
+
+      - name: Configure build for amd64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64
+
+      - name: Configure CMake (x64)
+        run: cmake --preset ninja-x64
+
+      - name: Build Cyberpunk addon only
+        run: cmake --build --preset ninja-x64-release --target cp2077 --verbose
+
+      - name: Upload addon
+        uses: actions/upload-artifact@v4
+        with:
+          name: renodx-cp2077
+          path: build/**/*.addon64
+          if-no-files-found: error
