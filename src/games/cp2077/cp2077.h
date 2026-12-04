@@ -100,7 +100,7 @@ struct ShaderInjectData {
 #define RENODX_COLOR_GRADE_SHADOWS_VERSION    3
 
 #ifndef __cplusplus
-cbuffer injectedBuffer : register(b14, space0) {
+cbuffer injectedBuffer : register(b16, space0) {
   ShaderInjectData injectedData : packoffset(c0);
 }
 #include "../../shaders/renodx.hlsl"
